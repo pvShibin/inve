@@ -1,0 +1,102 @@
+<div class="app-container">
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar" [class.collapsed]="sidebarCollapsed">
+    <div class="sidebar-header">
+      <div class="logo" *ngIf="!sidebarCollapsed">
+        <span class="logo-icon">📦</span>
+        <span class="logo-text">Inventory</span>
+      </div>
+      <div class="logo-collapsed" *ngIf="sidebarCollapsed">
+        <span class="logo-icon">📦</span>
+      </div>
+      <button class="toggle-btn" (click)="toggleSidebar()">
+        <span class="toggle-icon" [class.rotated]="sidebarCollapsed">☰</span>
+      </button>
+    </div>
+    
+           <nav class="sidebar-nav">
+             <a 
+               *ngFor="let item of getFilteredMenuItems()" 
+               [routerLink]="item.route" 
+               routerLinkActive="active"
+               class="nav-item"
+               [title]="sidebarCollapsed ? item.label : ''"
+             >
+               <span class="nav-icon">{{ item.icon }}</span>
+               <span class="nav-label" *ngIf="!sidebarCollapsed">{{ item.label }}</span>
+               <div class="tooltip" *ngIf="sidebarCollapsed">{{ item.label }}</div>
+             </a>
+           </nav>
+    
+    <div class="sidebar-footer" *ngIf="currentUser">
+      <div class="user-profile-sidebar" [class.collapsed]="sidebarCollapsed">
+        <div class="user-avatar-sidebar">
+          {{ getUserInitials() }}
+        </div>
+        <div class="user-info-sidebar" *ngIf="!sidebarCollapsed">
+          <div class="user-name-sidebar">{{ getUserDisplayName() }}</div>
+          <div class="user-role-sidebar">{{ currentUser.role | titlecase }}</div>
+        </div>
+        <div class="user-dropdown-sidebar" *ngIf="showUserDropdown && !sidebarCollapsed">
+          <button class="dropdown-item-sidebar" (click)="logout()">
+            <span class="icon">🚪</span>
+            Logout
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+  
+  <!-- Main Content Area -->
+  <div class="main-content" [class.sidebar-collapsed]="sidebarCollapsed">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="header-left">
+        <button class="mobile-menu-btn" (click)="toggleSidebar()">
+          <span>☰</span>
+        </button>
+        <h1>Inventory Management System</h1>
+      </div>
+      
+      <div class="header-right" *ngIf="currentUser">
+        <div class="user-profile" (click)="toggleUserDropdown()" [class.active]="showUserDropdown">
+          <div class="user-avatar">
+            {{ getUserInitials() }}
+          </div>
+          <span class="user-name">{{ getUserDisplayName() }}</span>
+          <span class="dropdown-arrow">▼</span>
+        </div>
+        
+        <div class="user-dropdown" *ngIf="showUserDropdown" (click)="$event.stopPropagation()">
+          <div class="dropdown-header">
+            <div class="user-info">
+              <div class="user-avatar-large">{{ getUserInitials() }}</div>
+              <div class="user-details">
+                <div class="user-name-large">{{ getUserDisplayName() }}</div>
+                <div class="user-email">{{ currentUser.email }}</div>
+                <div class="user-role">{{ currentUser.role | titlecase }}</div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="dropdown-divider"></div>
+          
+          <div class="dropdown-menu">
+            <button class="dropdown-item" (click)="logout()">
+              <span class="icon">🚪</span>
+              Logout
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+    
+    <!-- Page Content -->
+    <main class="page-content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+  
+  <!-- Click outside to close dropdowns -->
+  <div class="dropdown-overlay" *ngIf="showUserDropdown" (click)="closeUserDropdown()"></div>
+</div>
